@@ -575,14 +575,38 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges; changes a system-wide BFE option
     fn test_set_classify_allow_events_roundtrip() {
+        // set_classify_allow_events(true) changes two persistent, system-wide options. Restore
+        // both on every exit path, including a panic from an assertion or an API error.
+        struct RestoreOptions<'a> {
+            engine: &'a WfpEngine,
+            collect: u32,
+            keywords: u32,
+        }
+        impl Drop for RestoreOptions<'_> {
+            fn drop(&mut self) {
+                let _ = set_u32_option(
+                    self.engine,
+                    FWPM_ENGINE_NET_EVENT_MATCH_ANY_KEYWORDS,
+                    self.keywords,
+                );
+                let _ = set_u32_option(self.engine, FWPM_ENGINE_COLLECT_NET_EVENTS, self.collect);
+            }
+        }
+
         let engine = WfpEngine::new().expect("Failed to create engine");
-        let before = get_u32_option(&engine, FWPM_ENGINE_NET_EVENT_MATCH_ANY_KEYWORDS).unwrap();
+        let _restore = RestoreOptions {
+            engine: &engine,
+            collect: get_u32_option(&engine, FWPM_ENGINE_COLLECT_NET_EVENTS).unwrap(),
+            keywords: get_u32_option(&engine, FWPM_ENGINE_NET_EVENT_MATCH_ANY_KEYWORDS).unwrap(),
+        };
 
         engine.set_classify_allow_events(true).unwrap();
         let enabled = get_u32_option(&engine, FWPM_ENGINE_NET_EVENT_MATCH_ANY_KEYWORDS).unwrap();
         assert_ne!(enabled & FWPM_NET_EVENT_KEYWORD_CLASSIFY_ALLOW, 0);
-
-        set_u32_option(&engine, FWPM_ENGINE_NET_EVENT_MATCH_ANY_KEYWORDS, before).unwrap();
+        assert_eq!(
+            get_u32_option(&engine, FWPM_ENGINE_COLLECT_NET_EVENTS).unwrap(),
+            1
+        );
     }
 
     fn callback_with_empty_event(id: usize) {
