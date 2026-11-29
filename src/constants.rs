@@ -28,7 +28,7 @@ pub const LAYER_ALE_AUTH_CONNECT_V6: GUID = GUID::from_u128(0x4a72393b_319f_44bc
 ///
 /// Application Layer Enforcement (ALE) for IPv4 inbound connections.
 pub const LAYER_ALE_AUTH_RECV_ACCEPT_V4: GUID =
-    GUID::from_u128(0xe1cd9fe7_f4b5_4273_96c0_592695c5f7b8);
+    GUID::from_u128(0xe1cd9fe7_f4b5_4273_96c0_592e487b8650);
 
 /// WFP Layer: FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V6
 ///
