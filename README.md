@@ -185,4 +185,8 @@ cargo run --example list_filters --release
 
 ## License
 
-Licensed under GPL-2.0. See [LICENSE](LICENSE) for details.
+This program is free software; you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation; either version 2 of the
+License, or (at your option) any later version (**GPL-2.0-or-later**).
+
+See [LICENSE](LICENSE) for the full text of version 2.
