@@ -77,6 +77,28 @@ mod tests {
     }
 
     #[test]
+    fn test_layer_guids_match_windows_sdk() {
+        // Values from fwpmu.h (FWPM_LAYER_*). A wrong GUID makes FwpmFilterAdd0 fail
+        // with FWP_E_LAYER_NOT_FOUND (0x80320004).
+        assert_eq!(
+            LAYER_ALE_AUTH_RECV_ACCEPT_V4,
+            GUID::from_u128(0xe1cd9fe7_f4b5_4273_96c0_592e487b8650)
+        );
+        assert_eq!(
+            LAYER_ALE_AUTH_RECV_ACCEPT_V6,
+            GUID::from_u128(0xa3b42c97_9f04_4672_b87e_cee9c483257f)
+        );
+        assert_eq!(
+            LAYER_ALE_AUTH_CONNECT_V4,
+            GUID::from_u128(0xc38d57d1_05a7_4c33_904f_7fbceee60e82)
+        );
+        assert_eq!(
+            LAYER_ALE_AUTH_CONNECT_V6,
+            GUID::from_u128(0x4a72393b_319f_44bc_84c3_ba54dcb3b6b4)
+        );
+    }
+
+    #[test]
     fn test_filter_weight_ordering() {
         assert!(FilterWeight::Blocklist.value() > FilterWeight::RawSocketPermit.value());
         assert!(FilterWeight::UserBlock.value() > FilterWeight::UserPermit.value());
