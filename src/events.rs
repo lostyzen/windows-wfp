@@ -320,6 +320,10 @@ impl WfpEngine {
     /// persistent** BFE setting, not limited to this session; enabling it also
     /// turns on network event collection. Requires administrator privileges.
     ///
+    /// Windows refuses to change engine options from a dynamic session, which is what
+    /// [`WfpEngine::new`] opens. Use an engine opened with `WfpEngine::new_with_flags(0)`,
+    /// otherwise this fails with `FWP_E_DYNAMIC_SESSION_IN_PROGRESS` (0x8032000B).
+    ///
     /// # Errors
     ///
     /// Returns `WfpError::Api` if the engine option cannot be read or written.
@@ -593,7 +597,8 @@ mod tests {
             }
         }
 
-        let engine = WfpEngine::new().expect("Failed to create engine");
+        // Engine options cannot be changed from a dynamic session (the default)
+        let engine = WfpEngine::new_with_flags(0).expect("Failed to create engine");
         let _restore = RestoreOptions {
             engine: &engine,
             collect: get_u32_option(&engine, FWPM_ENGINE_COLLECT_NET_EVENTS).unwrap(),

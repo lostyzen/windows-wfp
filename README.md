@@ -165,7 +165,8 @@ provide them. `app_path` is in NT kernel format (`\device\harddiskvolume3\...`).
 
 Windows does not collect `ClassifyAllow` events by default. Enable them with
 `engine.set_classify_allow_events(true)`; note this is a **system-wide, persistent**
-setting.
+setting. Windows refuses to change engine options from a dynamic session, so open the
+engine with `WfpEngine::new_with_flags(0)` for this call.
 
 ## Examples
 

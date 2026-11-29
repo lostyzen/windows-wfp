@@ -625,6 +625,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_add_simple_filter() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         crate::initialize_wfp(&engine).expect("Failed to initialize WFP");
 
@@ -637,6 +638,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_add_and_delete_filter() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         crate::initialize_wfp(&engine).expect("Failed to initialize WFP");
 
@@ -656,6 +658,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_add_filter_inside_caller_transaction() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         crate::initialize_wfp(&engine).expect("Failed to initialize WFP");
 
@@ -671,6 +674,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_add_filter_with_nonexistent_app_path_returns_error() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         crate::initialize_wfp(&engine).expect("Failed to initialize WFP");
 

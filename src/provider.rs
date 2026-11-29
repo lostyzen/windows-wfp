@@ -167,6 +167,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_provider_registration() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         let result = WfpProvider::register(&engine);
 
@@ -177,6 +178,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_sublayer_registration() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
 
         // Provider must be registered first
@@ -189,6 +191,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_initialize_wfp() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
         let result = initialize_wfp(&engine);
 
@@ -198,6 +201,7 @@ mod tests {
     #[test]
     #[ignore] // Requires admin privileges
     fn test_double_registration_is_idempotent() {
+        let _wfp_lock = crate::test_support::serialize_wfp_sessions();
         let engine = WfpEngine::new().expect("Failed to create engine");
 
         // First registration
