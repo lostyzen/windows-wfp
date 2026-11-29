@@ -74,6 +74,7 @@
 //! # Ok::<(), windows_wfp::WfpError>(())
 //! ```
 
+mod app_id;
 pub mod condition;
 pub mod constants;
 pub mod engine;
@@ -98,3 +99,20 @@ pub use filter_enum::{FilterAction, FilterEnumerator, FilterInfo};
 pub use layer::FilterWeight;
 pub use provider::{initialize_wfp, WfpProvider, WfpSublayer};
 pub use transaction::WfpTransaction;
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::sync::{Mutex, MutexGuard};
+
+    static WFP_SESSION_LOCK: Mutex<()> = Mutex::new(());
+
+    /// Serialize tests that register the provider/sublayer
+    ///
+    /// Provider and sublayer use fixed GUIDs and belong to the dynamic session that registered
+    /// them. If two tests ran in parallel, the second would get `ALREADY_EXISTS` (tolerated) and
+    /// then fail to add filters with `FWP_E_WRONG_SESSION`. Declare the guard before the engine
+    /// so it is released after the session is closed.
+    pub(crate) fn serialize_wfp_sessions() -> MutexGuard<'static, ()> {
+        WFP_SESSION_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
