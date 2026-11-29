@@ -25,10 +25,32 @@ impl AppId {
         let mut blob: *mut FWP_BYTE_BLOB = ptr::null_mut();
         let result = unsafe { FwpmGetAppIdFromFileName0(PCWSTR(path_wide.as_ptr()), &mut blob) };
 
-        if result != ERROR_SUCCESS.0 || blob.is_null() {
+        if result != ERROR_SUCCESS.0 {
+            return Err(lookup_error(path, result));
+        }
+        if blob.is_null() {
             return Err(WfpError::AppPathNotFound(path.display().to_string()));
         }
         Ok(Self(blob))
+    }
+}
+
+const ERROR_FILE_NOT_FOUND: u32 = 2;
+const ERROR_PATH_NOT_FOUND: u32 = 3;
+
+/// Map a failure code of `FwpmGetAppIdFromFileName0`
+///
+/// Only "file or path not found" means the application is missing. Any other code (access
+/// denied, BFE not running, ...) goes through the central error mapping so callers can tell
+/// the difference.
+fn lookup_error(path: &Path, code: u32) -> WfpError {
+    match code {
+        ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND => {
+            WfpError::AppPathNotFound(path.display().to_string())
+        }
+        _ => WfpError::check("FwpmGetAppIdFromFileName0", code)
+            .err()
+            .unwrap_or_else(|| WfpError::AppPathNotFound(path.display().to_string())),
     }
 }
 
@@ -44,7 +66,9 @@ impl Drop for AppId {
 ///
 /// `blob.data` must be null or point to at least `blob.size` readable bytes.
 pub(crate) unsafe fn app_id_to_path(blob: &FWP_BYTE_BLOB) -> Option<PathBuf> {
-    if blob.data.is_null() || blob.size < 2 {
+    // UTF-16 data always has an even byte size; an odd size is malformed and must not be
+    // decoded as a silently truncated path
+    if blob.data.is_null() || blob.size < 2 || blob.size % 2 != 0 {
         return None;
     }
 
@@ -120,5 +144,43 @@ mod tests {
 
         let mut odd = vec![b'a'];
         assert_eq!(unsafe { app_id_to_path(&blob_of(&mut odd)) }, None);
+    }
+
+    #[test]
+    fn test_odd_sized_blob_is_rejected() {
+        // "ab" in UTF-16 plus a stray trailing byte: must not decode as a truncated path
+        let mut bytes = utf16_bytes("ab", false);
+        bytes.push(0x41);
+        assert_eq!(bytes.len() % 2, 1);
+        assert_eq!(unsafe { app_id_to_path(&blob_of(&mut bytes)) }, None);
+    }
+
+    #[test]
+    fn test_lookup_error_mapping() {
+        let path = Path::new(r"C:\missing.exe");
+        assert!(matches!(
+            lookup_error(path, ERROR_FILE_NOT_FOUND),
+            WfpError::AppPathNotFound(_)
+        ));
+        assert!(matches!(
+            lookup_error(path, ERROR_PATH_NOT_FOUND),
+            WfpError::AppPathNotFound(_)
+        ));
+        // Access denied must not be reported as "path not found"
+        assert!(matches!(
+            lookup_error(path, 5),
+            WfpError::InsufficientPermissions
+        ));
+        assert!(matches!(
+            lookup_error(path, 1062),
+            WfpError::ServiceNotAvailable
+        ));
+        assert!(matches!(
+            lookup_error(path, 0x8032_0009),
+            WfpError::Api {
+                code: 0x8032_0009,
+                ..
+            }
+        ));
     }
 }
